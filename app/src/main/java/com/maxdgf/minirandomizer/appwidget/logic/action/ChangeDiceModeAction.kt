@@ -1,0 +1,25 @@
+package com.maxdgf.minirandomizer.appwidget.logic.action
+
+import android.content.Context
+import androidx.glance.GlanceId
+import androidx.glance.action.ActionParameters
+import androidx.glance.appwidget.action.ActionCallback
+import androidx.glance.appwidget.state.updateAppWidgetState
+import com.maxdgf.minirandomizer.appwidget.state.DiceScreen
+import com.maxdgf.minirandomizer.appwidget.ui.MiniRandomizerWidget
+import com.maxdgf.minirandomizer.appwidget.state.data.DiceRollMode
+import com.maxdgf.minirandomizer.appwidget.parseEnumByNameOrNull
+
+class ChangeDiceModeAction : ActionCallback {
+    companion object {
+        val diceModeKey = ActionParameters.Key<String>("dice_mode")
+    }
+
+    override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
+        val diceRollMode = parseEnumByNameOrNull<DiceRollMode>(parameters[diceModeKey]) ?: return
+        updateAppWidgetState(context, glanceId) { preferences ->
+            preferences[DiceScreen.diceRollMode] = diceRollMode.name
+        }
+        MiniRandomizerWidget().update(context, glanceId)
+    }
+}
