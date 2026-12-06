@@ -27,6 +27,7 @@ import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
 import androidx.glance.layout.width
+import androidx.work.WorkManager
 
 import kotlinx.serialization.json.Json
 
@@ -159,5 +160,9 @@ class MiniRandomizerWidget : GlanceAppWidget() {
                 }
             }
         }
+    }
+
+    override suspend fun onDelete(context: Context, glanceId: GlanceId) {
+        WorkManager.getInstance(context).cancelAllWork() // cancel all works
     }
 }
