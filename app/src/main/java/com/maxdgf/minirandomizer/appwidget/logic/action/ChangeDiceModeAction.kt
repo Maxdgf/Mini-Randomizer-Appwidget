@@ -16,10 +16,12 @@ class ChangeDiceModeAction : ActionCallback {
     }
 
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
-        val diceRollMode = parseEnumByNameOrNull<DiceRollMode>(parameters[diceModeKey]) ?: return
+        val diceRollMode = parseEnumByNameOrNull<DiceRollMode>(parameters[diceModeKey]) ?: return // current name of dice roll mode
+
+        // update Glance appwidget state
         updateAppWidgetState(context, glanceId) { preferences ->
-            preferences[DiceScreen.diceRollMode] = diceRollMode.name
+            preferences[DiceScreen.diceRollMode] = diceRollMode.name // set name of dice roll mode
         }
-        MiniRandomizerWidget().update(context, glanceId)
+        MiniRandomizerWidget().update(context, glanceId) // update Glance appwidget
     }
 }

@@ -17,18 +17,20 @@ class DiceRollAction : ActionCallback {
     }
 
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
-        val diceMode = parameters[diceModeKey] ?: return
-        val widgetId = GlanceAppWidgetManager(context).getAppWidgetId(glanceId)
+        val diceMode = parameters[diceModeKey] ?: return // current name of dice roll mode
+        val widgetId = GlanceAppWidgetManager(context).getAppWidgetId(glanceId) // id int from Glance id
 
+        // build one time work request
         val workRequest = OneTimeWorkRequest.Builder(DiceRollWorker::class)
             .setInputData(
                 Data.Builder()
-                    .putString("dice_roll_mode", diceMode)
-                    .putInt("glance_appwidget_id_int", widgetId)
+                    .putString("dice_roll_mode", diceMode) // put dice roll mode
+                    .putInt("glance_appwidget_id_int", widgetId) // put appwidget id int
                     .build()
             )
             .build()
 
+        // enqueue work with unique name
         WorkManager.getInstance(context)
             .enqueueUniqueWork("dice_roll_work_$widgetId", ExistingWorkPolicy.KEEP, workRequest)
     }

@@ -26,6 +26,7 @@ class CastLotsWorker(
      *
      * @return lots list. */
     private fun generateLotsList(count: Int, markedCount: Int): List<Lot> {
+        // generate a random list of marked lots indices
         val markedLotsIndices =
             (0..<count)
                 .shuffled()
@@ -33,20 +34,21 @@ class CastLotsWorker(
                 .sorted()
 
         val list = mutableListOf<Lot>()
-        var pointer = 0
+        var pointer = 0 // index pointer of the random list of marked lots indices
 
         for (i in 0..<count) {
             if (i == markedLotsIndices[pointer]) {
                 if (pointer < markedLotsIndices.size - 1)
-                    pointer++
+                    pointer++ // move index pointer
 
+                // add marked lot
                 list.add(
                     Lot(
                         id = i,
                         isMarked = true
                     )
                 )
-            } else list.add(Lot(id = i))
+            } else list.add(Lot(id = i)) // add lot
         }
 
         return list
@@ -57,10 +59,10 @@ class CastLotsWorker(
     private suspend fun MiniRandomizerWidget.castLots(glanceId: GlanceId) {
         // update Glance appwidget state
         updateAppWidgetState(context, glanceId) { preferences ->
-            preferences[CastLotsScreen.isMarkedLotsAlreadyShowed] = false
+            preferences[CastLotsScreen.isMarkedLotsAlreadyShowed] = false // reset flag
 
-            val lotsCount = preferences[CastLotsScreen.lotsCount] ?: 2
-            val markedLotsCount = preferences[CastLotsScreen.markedLots] ?: 1
+            val lotsCount = preferences[CastLotsScreen.lotsCount] ?: 2 // lots count
+            val markedLotsCount = preferences[CastLotsScreen.markedLots] ?: 1 // marked lots count
 
             // generate lots list
             val lotsList = if (lotsCount == markedLotsCount) {
@@ -72,25 +74,25 @@ class CastLotsWorker(
                 }
             } else generateLotsList(lotsCount, markedLotsCount)
 
-            preferences[CastLotsScreen.lotsResult] = Json.encodeToString(lotsList)
-            preferences[CastLotsScreen.lotsRandomizingState] = RandomizingState.IDLE.name
+            preferences[CastLotsScreen.lotsResult] = Json.encodeToString(lotsList) // encode lots list to string
+            preferences[CastLotsScreen.lotsRandomizingState] = RandomizingState.IDLE.name // set randomizing state to idle
         }
         this.update(context, glanceId) // update Glance appwidget
     }
 
     override suspend fun doWork(): Result {
-        val widgetId = params.inputData.getInt("glance_appwidget_id_int", -1) // get appwidget id int from data
+        val widgetId = params.inputData.getInt("glance_appwidget_id_int", -1) // appwidget id int from data
 
         // check is widget id int exists
         if (widgetId == -1)
             return Result.failure()
 
         val miniRandomizerWidget = MiniRandomizerWidget() // initialize appwidget object
-        val glanceId = GlanceAppWidgetManager(context).getGlanceIdBy(widgetId) // get widget's Glance id by id int
+        val glanceId = GlanceAppWidgetManager(context).getGlanceIdBy(widgetId) // widget's Glance id by id int
 
         // update Glance appwidget state
         updateAppWidgetState(context, glanceId) { preferences ->
-            preferences[CastLotsScreen.lotsRandomizingState] = RandomizingState.RUNNING.name // set randomizing state
+            preferences[CastLotsScreen.lotsRandomizingState] = RandomizingState.RUNNING.name // set randomizing state to running
         }
         miniRandomizerWidget.update(context, glanceId) // update Glance appwidget
 

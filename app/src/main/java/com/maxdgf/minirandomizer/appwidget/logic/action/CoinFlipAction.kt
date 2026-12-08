@@ -19,7 +19,7 @@ class CoinFlipAction : ActionCallback {
         val workRequest = OneTimeWorkRequest.Builder(CoinFlipWorker::class)
             .setInputData(
                 Data.Builder()
-                    .putInt("glance_appwidget_id_int", widgetId)
+                    .putInt("glance_appwidget_id_int", widgetId) // put appwidget id int
                     .build()
             )
             .build()

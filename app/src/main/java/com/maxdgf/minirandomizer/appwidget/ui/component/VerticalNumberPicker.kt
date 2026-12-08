@@ -18,6 +18,12 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import com.maxdgf.minirandomizer.R
 
+/** Creates a vertical number picker.
+ *
+ * @param title text of picker's title
+ * @param currentNumber current picked number
+ * @param onIncreaseNumber increase number action
+ * @param onDecreaseNumber decrease number action */
 @Composable
 fun VerticalNumberPicker(
     title: String,
@@ -26,6 +32,7 @@ fun VerticalNumberPicker(
     onDecreaseNumber: Action
 ) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        // Title
         Text(
             text = title,
             maxLines = 1,
@@ -37,6 +44,7 @@ fun VerticalNumberPicker(
             modifier = GlanceModifier.semantics { testTag = "${title}_number_picker" }
         )
 
+        // Increase button
         CircleIconButton(
             imageProvider = ImageProvider(resId = R.drawable.baseline_keyboard_arrow_up_24),
             contentDescription = "Increase number icon button",
@@ -47,6 +55,7 @@ fun VerticalNumberPicker(
             backgroundColor = GlanceTheme.colors.surface
         )
 
+        // Current number view
         Text(
             text = currentNumber.toString(),
             style = TextStyle(
@@ -58,6 +67,7 @@ fun VerticalNumberPicker(
             modifier = GlanceModifier.semantics { testTag = "current_number" }
         )
 
+        // Decrease button
         CircleIconButton(
             imageProvider = ImageProvider(resId = R.drawable.outline_keyboard_arrow_down_24),
             contentDescription = "Decrease number icon button",

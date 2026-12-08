@@ -46,6 +46,6 @@ class CheckLotAction : ActionCallback {
         }
 
         if (isUpdated)
-            MiniRandomizerWidget().update(context, glanceId) // update appwidget
+            MiniRandomizerWidget().update(context, glanceId) // update Glance appwidget
     }
 }

@@ -12,17 +12,22 @@ import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 
+/** Creates block with circular progress indicator and description,
+ * which presents randomizing state.
+ * @param description description text */
 @Composable
 fun RandomizingView(description: String) {
     Column(
         modifier = GlanceModifier.semantics { testTag = "($description)_randomizing_view" },
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        // Progress indicator
         CircularProgressIndicator(
             modifier = GlanceModifier.semantics { testTag = "progressbar" },
             color = GlanceTheme.colors.primary
         )
 
+        // Description
         Text(
             text = description,
             style = TextStyle(

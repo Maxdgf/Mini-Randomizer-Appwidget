@@ -25,10 +25,12 @@ class ChangeMarkedLotsCountAction : ActionCallback {
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
         val numberChangeType = parseEnumByNameOrNull<NumberChangeType>(parameters[numberChangeTypeKey]) ?: return
 
+        // flag indicating whether the widget can be updated
         var isUpdated = true
+
         updateAppWidgetState(context, glanceId) { preferences ->
-            val lotsCount = preferences[CastLotsScreen.lotsCount] ?: 2
-            val markedLotsCount = preferences[CastLotsScreen.markedLots] ?: MIN_MARKED_LOTS_COUNT
+            val lotsCount = preferences[CastLotsScreen.lotsCount] ?: 2 // lots count
+            val markedLotsCount = preferences[CastLotsScreen.markedLots] ?: MIN_MARKED_LOTS_COUNT // marked lots count
 
             // increase or decrease marked lots count
             when (numberChangeType) {
@@ -44,6 +46,6 @@ class ChangeMarkedLotsCountAction : ActionCallback {
         }
 
         if (isUpdated)
-            MiniRandomizerWidget().update(context, glanceId) // update appwidget
+            MiniRandomizerWidget().update(context, glanceId) // update Glance appwidget
     }
 }

@@ -16,15 +16,21 @@ import androidx.glance.semantics.semantics
 import androidx.glance.semantics.testTag
 import com.maxdgf.minirandomizer.appwidget.ui.configuration.Orientation
 
+/** Creates colored divider line(vertical or horizontal).
+ * @param orientation divider line's orientation
+ * @see com.maxdgf.minirandomizer.appwidget.ui.configuration.Orientation */
 @Composable
 fun DividerLine(orientation: Orientation) {
+    // Spacers modifier by orientation
     val spacerGlanceModifier = when (orientation) {
-        Orientation.HORIZONTAL -> GlanceModifier.height(2.dp)
-        Orientation.VERTICAL -> GlanceModifier.width(2.dp)
+        Orientation.HORIZONTAL -> GlanceModifier.height(2.dp) // for horizontal
+        Orientation.VERTICAL -> GlanceModifier.width(2.dp) // for vertical
     }
 
+    // Left/Top spacer
     Spacer(modifier = spacerGlanceModifier)
 
+    // Divider line with primary color
     Box(
         modifier =
             (
@@ -44,5 +50,6 @@ fun DividerLine(orientation: Orientation) {
             .cornerRadius(1.dp)
     ) {}
 
+    // Right/Bottom spacer
     Spacer(modifier = spacerGlanceModifier)
 }

@@ -14,10 +14,12 @@ class NavigateToScreenAction : ActionCallback {
     }
 
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
-        val destinationScreen = parameters[destinationScreenKey] ?: return
+        val destinationScreen = parameters[destinationScreenKey] ?: return // destination screen's name
+
+        // update Glance appwidget state
         updateAppWidgetState(context, glanceId) { preferences ->
             preferences[Common.currentScreen] = destinationScreen
         }
-        MiniRandomizerWidget().update(context, glanceId)
+        MiniRandomizerWidget().update(context, glanceId) // update Glance appwidget
     }
 }

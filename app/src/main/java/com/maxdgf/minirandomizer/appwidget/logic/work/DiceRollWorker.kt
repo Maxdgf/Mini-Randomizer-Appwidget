@@ -28,21 +28,23 @@ class DiceRollWorker(
     private suspend fun MiniRandomizerWidget.throwMultipleDices(glanceId: GlanceId) {
         // update Glance appwidget state
         updateAppWidgetState(context, glanceId) { preferences ->
-            // get dices count from preferences
-            val dicesCount = preferences[DiceScreen.diceCount] ?: 2
+            val dicesCount = preferences[DiceScreen.diceCount] ?: 2 // dices count
 
-            var pointsSum = 0
+            var pointsSum = 0 // sum of the all dices points
+
+            // generate string with dices points
             val dicesPointsString = buildString {
                 for (i in 1..dicesCount) {
-                    val randomPoints = (MIN_DICE_POINTS..MAX_DICE_POINTS).random()
-                    append(randomPoints)
-                    pointsSum += randomPoints
+                    val randomPoints = (MIN_DICE_POINTS..MAX_DICE_POINTS).random() // generate random points count of dice
+                    append(randomPoints) // append points count
+
+                    pointsSum += randomPoints // increase sum
                 }
             }
 
-            preferences[DiceScreen.pointsSum] = pointsSum
-            preferences[DiceScreen.diceResult] = dicesPointsString
-            preferences[DiceScreen.diceRandomizingState] = RandomizingState.IDLE.name
+            preferences[DiceScreen.pointsSum] = pointsSum // set sum of points
+            preferences[DiceScreen.diceResult] = dicesPointsString // set string of dices points
+            preferences[DiceScreen.diceRandomizingState] = RandomizingState.IDLE.name // set randomizing state to 'idle'
         }
         this.update(context, glanceId) // update Glance appwidget
     }
@@ -50,35 +52,39 @@ class DiceRollWorker(
     /** Throws single dice and saves points count to preferences.
      * @param glanceId Glance appwidget id */
     private suspend fun MiniRandomizerWidget.throwSingleDice(glanceId: GlanceId) {
+        // update Glance appwidget state
         updateAppWidgetState(context, glanceId) { preferences ->
             val randomPoints = (MIN_DICE_POINTS..MAX_DICE_POINTS).random()
             preferences[DiceScreen.currentDice] = randomPoints
-            preferences[DiceScreen.diceRandomizingState] = RandomizingState.IDLE.name
+            preferences[DiceScreen.diceRandomizingState] = RandomizingState.IDLE.name // set randomizing state to 'idle'
         }
-        this.update(context, glanceId)
+        this.update(context, glanceId) // update Glance appwidget
     }
 
     override suspend fun doWork(): Result {
-        val diceRollMode = parseEnumByNameOrNull<DiceRollMode>(params.inputData.getString("dice_roll_mode")) ?: return Result.failure()
-        val widgetId = params.inputData.getInt("glance_appwidget_id_int", -1)
+        // parse dice roll mode
+        val diceRollMode =
+            parseEnumByNameOrNull<DiceRollMode>(params.inputData.getString("dice_roll_mode")) ?: return Result.failure()
+        val widgetId = params.inputData.getInt("glance_appwidget_id_int", -1) // appwidget id int from data
 
+        // check is widget id int exists
         if (widgetId == -1)
             return Result.failure()
 
-        val miniRandomizerWidget = MiniRandomizerWidget()
-        val glanceId = GlanceAppWidgetManager(context).getGlanceIdBy(widgetId)
+        val miniRandomizerWidget = MiniRandomizerWidget() // initialize Glance appwidget object
+        val glanceId = GlanceAppWidgetManager(context).getGlanceIdBy(widgetId) // widget's Glance id by id int
 
-        // update randomizing state to 'RUNNING'
+        // update Glance appwidget state
         updateAppWidgetState(context, glanceId) { preferences ->
-            preferences[DiceScreen.diceRandomizingState] = RandomizingState.RUNNING.name
+            preferences[DiceScreen.diceRandomizingState] = RandomizingState.RUNNING.name // set randomizing state to 'running'
         }
-        miniRandomizerWidget.update(context, glanceId)
+        miniRandomizerWidget.update(context, glanceId) // update Glance appwidget
 
-        delay((1_000..3_500).random().milliseconds)
+        delay((1_000..3_500).random().milliseconds) // random delay between 1 and 3,5 seconds
 
         when (diceRollMode) {
-            DiceRollMode.MULTIPLE -> miniRandomizerWidget.throwMultipleDices(glanceId)
-            DiceRollMode.SINGLE -> miniRandomizerWidget.throwSingleDice(glanceId)
+            DiceRollMode.MULTIPLE -> miniRandomizerWidget.throwMultipleDices(glanceId) // "throw" multiple dices
+            DiceRollMode.SINGLE -> miniRandomizerWidget.throwSingleDice(glanceId) // "throw" dice
         }
 
         return Result.success()

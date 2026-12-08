@@ -23,24 +23,29 @@ class ChangeNumberAction : ActionCallback {
         val numberChangeState = parseEnumByNameOrNull<NumberChangeType>(parameters[numberChangeTypeKey]) ?: return
         val rangeNumberType = parseEnumByNameOrNull<RangeNumberType>(parameters[rangeNumberTypeKey]) ?: return
 
+        // destination preference to store value
         val numberPreferenceKey = when (rangeNumberType) {
             RangeNumberType.START -> RandomNumberScreen.currentStartNumber
             RangeNumberType.END -> RandomNumberScreen.currentEndNumber
         }
 
+        // flag indicating whether the widget can be updated
         var isUpdated = true
+
         updateAppWidgetState(context, glanceId) { preferences ->
             // get current number from preference
             val number = preferences[numberPreferenceKey] ?: 0
 
             // increase or decrease number in preference
             when (numberChangeState) {
-                NumberChangeType.INCREASE -> if (number < MAX_NUMBER) preferences[numberPreferenceKey] = number + 1 else isUpdated = false
-                NumberChangeType.DECREASE -> if (number > 0) preferences[numberPreferenceKey] = number - 1 else isUpdated = false
+                NumberChangeType.INCREASE ->
+                    if (number < MAX_NUMBER) preferences[numberPreferenceKey] = number + 1 else isUpdated = false
+                NumberChangeType.DECREASE ->
+                    if (number > 0) preferences[numberPreferenceKey] = number - 1 else isUpdated = false
             }
         }
 
         if (isUpdated)
-            MiniRandomizerWidget().update(context, glanceId)
+            MiniRandomizerWidget().update(context, glanceId) // update Glance appwidget
     }
 }
