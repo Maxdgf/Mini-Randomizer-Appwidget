@@ -21,16 +21,23 @@ class ChangeDiceCountAction : ActionCallback {
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
         val numberChangeType = parseEnumByNameOrNull<NumberChangeType>(parameters[numberChangeTypeKey]) ?: return
 
+        // flag indicating whether the widget can be updated
+        var isUpdated = true
+
         // update Glance appwidget state
         updateAppWidgetState(context, glanceId) { preferences ->
             val count = preferences[DiceScreen.diceCount] ?: MIN_COUNT // dices count
 
             // increase or decrease dices count
-            preferences[DiceScreen.diceCount] = when (numberChangeType) {
-                NumberChangeType.INCREASE -> if (count < MAX_COUNT) count + 1 else return@updateAppWidgetState
-                NumberChangeType.DECREASE -> if (count > MIN_COUNT) count - 1 else return@updateAppWidgetState
+            when (numberChangeType) {
+                NumberChangeType.INCREASE ->
+                    if (count < MAX_COUNT) preferences[DiceScreen.diceCount] = count + 1 else isUpdated = false
+                NumberChangeType.DECREASE ->
+                    if (count > MIN_COUNT) preferences[DiceScreen.diceCount] = count - 1 else isUpdated = false
             }
         }
-        MiniRandomizerWidget().update(context, glanceId) // update Glance appwidget
+
+        if (isUpdated)
+            MiniRandomizerWidget().update(context, glanceId) // update Glance appwidget
     }
 }
