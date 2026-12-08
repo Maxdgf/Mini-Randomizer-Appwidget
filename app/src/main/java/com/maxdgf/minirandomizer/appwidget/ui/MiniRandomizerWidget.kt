@@ -11,6 +11,7 @@ import androidx.glance.GlanceTheme
 import androidx.glance.ImageProvider
 import androidx.glance.action.actionParametersOf
 import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.components.CircleIconButton
 import androidx.glance.appwidget.provideContent
@@ -163,6 +164,14 @@ class MiniRandomizerWidget : GlanceAppWidget() {
     }
 
     override suspend fun onDelete(context: Context, glanceId: GlanceId) {
-        WorkManager.getInstance(context).cancelAllWork() // cancel all works
+        val widgetId = GlanceAppWidgetManager(context).getAppWidgetId(glanceId) // widget's id int by Glance id
+        val workManager = WorkManager.getInstance(context) // work manager instance
+
+        // cancel widget's launched works
+        workManager.run {
+            cancelUniqueWork("dice_roll_work_$widgetId") // dice roll
+            cancelUniqueWork("coin_flip_work_$widgetId") // coin flip
+            cancelUniqueWork("cast_lots_work_$widgetId") // cast lots
+        }
     }
 }
