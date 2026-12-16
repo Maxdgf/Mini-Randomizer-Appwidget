@@ -1,20 +1,24 @@
 package com.maxdgf.minirandomizer.appwidget.logic.action
 
+
 import android.content.Context
+
 import androidx.glance.GlanceId
 import androidx.glance.action.ActionParameters
 import androidx.glance.appwidget.action.ActionCallback
 import androidx.glance.appwidget.state.updateAppWidgetState
-import com.maxdgf.minirandomizer.appwidget.state.DiceScreen
+
+import com.maxdgf.minirandomizer.appwidget.Dices
 import com.maxdgf.minirandomizer.appwidget.ui.MiniRandomizerWidget
 import com.maxdgf.minirandomizer.appwidget.state.event.NumberChangeType
 import com.maxdgf.minirandomizer.appwidget.parseEnumByNameOrNull
+import com.maxdgf.minirandomizer.appwidget.state.DiceScreen.diceCount
+import com.maxdgf.minirandomizer.appwidget.state.DiceScreen.setDiceCount
+
 
 class ChangeDiceCountAction : ActionCallback {
     companion object {
-        private const val MIN_COUNT = 2
-        private const val MAX_COUNT = 50
-
+        private const val MAX_COUNT = 40
         val numberChangeTypeKey = ActionParameters.Key<String>("number_change_type")
     }
 
@@ -26,14 +30,14 @@ class ChangeDiceCountAction : ActionCallback {
 
         // update Glance appwidget state
         updateAppWidgetState(context, glanceId) { preferences ->
-            val count = preferences[DiceScreen.diceCount] ?: MIN_COUNT // dices count
+            val count = preferences.diceCount // dices count
 
             // increase or decrease dices count
             when (numberChangeType) {
                 NumberChangeType.INCREASE ->
-                    if (count < MAX_COUNT) preferences[DiceScreen.diceCount] = count + 1 else isUpdated = false
+                    if (count < MAX_COUNT) preferences.setDiceCount(count + 1) else isUpdated = false
                 NumberChangeType.DECREASE ->
-                    if (count > MIN_COUNT) preferences[DiceScreen.diceCount] = count - 1 else isUpdated = false
+                    if (count > Dices.MIN_COUNT) preferences.setDiceCount(count - 1) else isUpdated = false
             }
         }
 

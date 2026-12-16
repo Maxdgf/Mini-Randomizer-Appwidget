@@ -1,6 +1,8 @@
 package com.maxdgf.minirandomizer.appwidget.logic.action
 
+
 import android.content.Context
+
 import androidx.glance.GlanceId
 import androidx.glance.action.ActionParameters
 import androidx.glance.appwidget.GlanceAppWidgetManager
@@ -9,7 +11,9 @@ import androidx.work.Data
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkManager
+
 import com.maxdgf.minirandomizer.appwidget.logic.work.CoinFlipWorker
+
 
 class CoinFlipAction : ActionCallback {
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {

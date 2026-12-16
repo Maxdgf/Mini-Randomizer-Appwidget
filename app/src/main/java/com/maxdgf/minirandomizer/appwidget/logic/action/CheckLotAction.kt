@@ -1,14 +1,17 @@
 package com.maxdgf.minirandomizer.appwidget.logic.action
 
+
 import android.content.Context
+
 import androidx.glance.GlanceId
 import androidx.glance.action.ActionParameters
 import androidx.glance.appwidget.action.ActionCallback
 import androidx.glance.appwidget.state.updateAppWidgetState
-import com.maxdgf.minirandomizer.appwidget.state.CastLotsScreen
-import com.maxdgf.minirandomizer.appwidget.state.model.Lot
+
+import com.maxdgf.minirandomizer.appwidget.state.CastLotsScreen.lotsList
+import com.maxdgf.minirandomizer.appwidget.state.CastLotsScreen.setLotsList
 import com.maxdgf.minirandomizer.appwidget.ui.MiniRandomizerWidget
-import kotlinx.serialization.json.Json
+
 
 class CheckLotAction : ActionCallback {
     companion object {
@@ -23,26 +26,17 @@ class CheckLotAction : ActionCallback {
 
         // update appwidget state
         updateAppWidgetState(context, glanceId) { preferences ->
-            val lotsString = preferences[CastLotsScreen.lotsResult] // get lots string from preferences
+            val lotsList = preferences.lotsList // get lots string from preferences
 
-            // check is lots string exists
-            if (lotsString == null) {
-                isUpdated = false
-                return@updateAppWidgetState
-            }
-
-            val json = Json // get Json instance
-            val lotsList = json.decodeFromString<MutableList<Lot>>(lotsString) // decode lots string to list
-
-            // check is this lot already checked
-            if (lotsList[lotId].isChecked) {
+            // check is lots string exists or is this lot already checked
+            if (lotsList == null || lotsList[lotId].isChecked) {
                 isUpdated = false
                 return@updateAppWidgetState
             }
 
             lotsList[lotId] = lotsList[lotId].copy(isChecked = true) // check lot
 
-            preferences[CastLotsScreen.lotsResult] = json.encodeToString(lotsList) // encode updated lots list to string and save
+            preferences.setLotsList(lotsList) // encode updated lots list to string and save
         }
 
         if (isUpdated)

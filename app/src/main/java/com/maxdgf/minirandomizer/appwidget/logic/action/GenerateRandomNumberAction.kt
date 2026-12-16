@@ -2,13 +2,14 @@ package com.maxdgf.minirandomizer.appwidget.logic.action
 
 
 import android.content.Context
+
 import androidx.glance.GlanceId
 import androidx.glance.action.ActionParameters
 import androidx.glance.appwidget.action.ActionCallback
 import androidx.glance.appwidget.state.updateAppWidgetState
 
 import com.maxdgf.minirandomizer.appwidget.ui.MiniRandomizerWidget
-import com.maxdgf.minirandomizer.appwidget.state.RandomNumberScreen
+import com.maxdgf.minirandomizer.appwidget.state.RandomNumberScreen.setLastGeneratedNumber
 
 
 class GenerateRandomNumberAction : ActionCallback {
@@ -22,8 +23,7 @@ class GenerateRandomNumberAction : ActionCallback {
         val endNumber = parameters[endNumberKey] ?: return
 
         // check start and end numbers of range
-        if (startNumber == 0 && endNumber == 0)
-            return
+        if (startNumber == 0 && endNumber == 0) return
 
         // generate random number from range
         val randomNumber = when {
@@ -34,7 +34,7 @@ class GenerateRandomNumberAction : ActionCallback {
 
         // update Glance appwidget state
         updateAppWidgetState(context, glanceId) { preferences ->
-            preferences[RandomNumberScreen.lastGeneratedNumber] = randomNumber // set random number
+            preferences.setLastGeneratedNumber(randomNumber) // set random number
         }
         MiniRandomizerWidget().update(context, glanceId) // update Glance appwidget
     }

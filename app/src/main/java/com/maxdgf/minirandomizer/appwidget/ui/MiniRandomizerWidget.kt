@@ -30,24 +30,29 @@ import androidx.glance.layout.size
 import androidx.glance.layout.width
 import androidx.work.WorkManager
 
-import kotlinx.serialization.json.Json
-
 import com.maxdgf.minirandomizer.R
-import com.maxdgf.minirandomizer.appwidget.state.CoinScreen
-import com.maxdgf.minirandomizer.appwidget.state.Common
-import com.maxdgf.minirandomizer.appwidget.state.DiceScreen
-import com.maxdgf.minirandomizer.appwidget.state.RandomNumberScreen
 import com.maxdgf.minirandomizer.appwidget.logic.action.NavigateToScreenAction
-import com.maxdgf.minirandomizer.appwidget.parseEnumByNameOrDefault
-import com.maxdgf.minirandomizer.appwidget.state.CastLotsScreen
-import com.maxdgf.minirandomizer.appwidget.state.data.CoinSide
-import com.maxdgf.minirandomizer.appwidget.state.data.DiceRollMode
+import com.maxdgf.minirandomizer.appwidget.state.CastLotsScreen.lotsCount
+import com.maxdgf.minirandomizer.appwidget.state.CastLotsScreen.lotsList
+import com.maxdgf.minirandomizer.appwidget.state.CastLotsScreen.lotsRandomizingState
+import com.maxdgf.minirandomizer.appwidget.state.CastLotsScreen.markedLotsCount
+import com.maxdgf.minirandomizer.appwidget.state.CoinScreen.coinRandomizingState
+import com.maxdgf.minirandomizer.appwidget.state.CoinScreen.coinSide
+import com.maxdgf.minirandomizer.appwidget.state.Common.currentScreen
+import com.maxdgf.minirandomizer.appwidget.state.DiceScreen.currentDice
+import com.maxdgf.minirandomizer.appwidget.state.DiceScreen.diceCount
+import com.maxdgf.minirandomizer.appwidget.state.DiceScreen.diceRandomizingState
+import com.maxdgf.minirandomizer.appwidget.state.DiceScreen.diceRollMode
+import com.maxdgf.minirandomizer.appwidget.state.DiceScreen.dicesPointsList
+import com.maxdgf.minirandomizer.appwidget.state.DiceScreen.pointsSum
+import com.maxdgf.minirandomizer.appwidget.state.RandomNumberScreen.currentEndNumber
+import com.maxdgf.minirandomizer.appwidget.state.RandomNumberScreen.currentStartNumber
+import com.maxdgf.minirandomizer.appwidget.state.RandomNumberScreen.lastGeneratedNumber
 import com.maxdgf.minirandomizer.appwidget.state.data.Screen
-import com.maxdgf.minirandomizer.appwidget.state.event.RandomizingState
-import com.maxdgf.minirandomizer.appwidget.state.model.Lot
 import com.maxdgf.minirandomizer.appwidget.ui.component.DividerLine
 import com.maxdgf.minirandomizer.appwidget.ui.configuration.Orientation
 import com.maxdgf.minirandomizer.appwidget.ui.screen.CastLotsScreen
+import com.maxdgf.minirandomizer.appwidget.ui.screen.CoinScreen
 import com.maxdgf.minirandomizer.appwidget.ui.screen.DiceRollScreen
 import com.maxdgf.minirandomizer.appwidget.ui.screen.RandomNumberScreen
 
@@ -63,7 +68,7 @@ class MiniRandomizerWidget : GlanceAppWidget() {
                         .padding(all = 5.dp)
                 ) {
                     val preferences = currentState<Preferences>()
-                    val currentScreen = parseEnumByNameOrDefault<Screen>(preferences[Common.currentScreen], Screen.RandomNumberScreen)
+                    val currentScreen = preferences.currentScreen
 
                     Box(
                         modifier = GlanceModifier
@@ -74,53 +79,36 @@ class MiniRandomizerWidget : GlanceAppWidget() {
                         when (currentScreen) {
                             Screen.RandomNumberScreen -> {
                                 RandomNumberScreen(
-                                    lastGeneratedRandomNumber = preferences[RandomNumberScreen.lastGeneratedNumber] ?: 0,
-                                    startNumber = preferences[RandomNumberScreen.currentStartNumber] ?: 0,
-                                    endNumber = preferences[RandomNumberScreen.currentEndNumber] ?: 0,
+                                    lastGeneratedRandomNumber = preferences.lastGeneratedNumber,
+                                    startNumber = preferences.currentStartNumber,
+                                    endNumber = preferences.currentEndNumber,
                                 )
                             }
 
                             Screen.DiceScreen -> {
-                                val currentDiceRollMode = parseEnumByNameOrDefault<DiceRollMode>(preferences[DiceScreen.diceRollMode], DiceRollMode.MULTIPLE)
-                                val randomizingState = parseEnumByNameOrDefault<RandomizingState>(preferences[DiceScreen.diceRandomizingState], RandomizingState.IDLE)
-
-                                val dicesPointsList =
-                                    preferences[DiceScreen.diceResult]?.let { resultString ->
-                                        List(resultString.length) { index ->
-                                            resultString[index].digitToInt()
-                                        }
-                                    }
-
                                 DiceRollScreen(
-                                    diceCount = preferences[DiceScreen.diceCount] ?: 2,
-                                    dicesPointsList = dicesPointsList,
-                                    diceRollMode = currentDiceRollMode,
-                                    dicePoints = preferences[DiceScreen.currentDice] ?: 1,
-                                    dicePointsSum = preferences[DiceScreen.pointsSum],
-                                    randomizingState = randomizingState
+                                    diceCount = preferences.diceCount,
+                                    dicesPointsList = preferences.dicesPointsList,
+                                    diceRollMode = preferences.diceRollMode,
+                                    dicePoints = preferences.currentDice,
+                                    dicePointsSum = preferences.pointsSum,
+                                    randomizingState = preferences.diceRandomizingState
                                 )
                             }
 
                             Screen.CoinScreen -> {
-                                val currentCoinSide = parseEnumByNameOrDefault<CoinSide>(preferences[CoinScreen.coinSide], CoinSide.FRONT)
-                                val currentRandomizingState = parseEnumByNameOrDefault<RandomizingState>(preferences[CoinScreen.coinRandomizingState], RandomizingState.IDLE)
-
-                                com.maxdgf.minirandomizer.appwidget.ui.screen.CoinScreen(
-                                    coinSide = currentCoinSide,
-                                    randomizingState = currentRandomizingState
+                                CoinScreen(
+                                    coinSide = preferences.coinSide,
+                                    randomizingState = preferences.coinRandomizingState
                                 )
                             }
 
                             Screen.CastLotsScreen -> {
-                                val lotsString = preferences[CastLotsScreen.lotsResult]
-                                val lotsList = lotsString?.let { Json.decodeFromString<List<Lot>>(lotsString) }
-                                val randomizingState = parseEnumByNameOrDefault<RandomizingState>(preferences[CastLotsScreen.lotsRandomizingState], RandomizingState.IDLE)
-
                                 CastLotsScreen(
-                                    lotsCount = preferences[CastLotsScreen.lotsCount] ?: 2,
-                                    markedLotsCount = preferences[CastLotsScreen.markedLots] ?: 1,
-                                    lotsList = lotsList,
-                                    randomizingState = randomizingState
+                                    lotsCount = preferences.lotsCount,
+                                    markedLotsCount = preferences.markedLotsCount,
+                                    lotsList = preferences.lotsList,
+                                    randomizingState = preferences.lotsRandomizingState
                                 )
                             }
                         }

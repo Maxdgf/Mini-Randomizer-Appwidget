@@ -1,18 +1,25 @@
 package com.maxdgf.minirandomizer.appwidget.logic.work
 
+
 import android.content.Context
+
 import androidx.glance.GlanceId
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
-import com.maxdgf.minirandomizer.appwidget.state.CastLotsScreen
+
+import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.milliseconds
+
+import com.maxdgf.minirandomizer.appwidget.state.CastLotsScreen.lotsCount
+import com.maxdgf.minirandomizer.appwidget.state.CastLotsScreen.markedLotsCount
+import com.maxdgf.minirandomizer.appwidget.state.CastLotsScreen.setIsMarkedLotsAlreadyShowed
+import com.maxdgf.minirandomizer.appwidget.state.CastLotsScreen.setLotsRandomizingState
+import com.maxdgf.minirandomizer.appwidget.state.CastLotsScreen.setLotsList
 import com.maxdgf.minirandomizer.appwidget.state.event.RandomizingState
 import com.maxdgf.minirandomizer.appwidget.state.model.Lot
 import com.maxdgf.minirandomizer.appwidget.ui.MiniRandomizerWidget
-import kotlinx.coroutines.delay
-import kotlinx.serialization.json.Json
-import kotlin.time.Duration.Companion.milliseconds
 
 
 class CastLotsWorker(
@@ -59,10 +66,10 @@ class CastLotsWorker(
     private suspend fun MiniRandomizerWidget.castLots(glanceId: GlanceId) {
         // update Glance appwidget state
         updateAppWidgetState(context, glanceId) { preferences ->
-            preferences[CastLotsScreen.isMarkedLotsAlreadyShowed] = false // reset flag
+            preferences.setIsMarkedLotsAlreadyShowed(false) // reset flag
 
-            val lotsCount = preferences[CastLotsScreen.lotsCount] ?: 2 // lots count
-            val markedLotsCount = preferences[CastLotsScreen.markedLots] ?: 1 // marked lots count
+            val lotsCount = preferences.lotsCount // lots count
+            val markedLotsCount = preferences.markedLotsCount // marked lots count
 
             // generate lots list
             val lotsList = if (lotsCount == markedLotsCount) {
@@ -74,8 +81,10 @@ class CastLotsWorker(
                 }
             } else generateLotsList(lotsCount, markedLotsCount)
 
-            preferences[CastLotsScreen.lotsResult] = Json.encodeToString(lotsList) // encode lots list to string
-            preferences[CastLotsScreen.lotsRandomizingState] = RandomizingState.IDLE.name // set randomizing state to idle
+            preferences.run {
+                setLotsList(lotsList) // encode lots list to string
+                setLotsRandomizingState(RandomizingState.IDLE) // set randomizing state to idle
+            }
         }
         this.update(context, glanceId) // update Glance appwidget
     }
@@ -92,7 +101,7 @@ class CastLotsWorker(
 
         // update Glance appwidget state
         updateAppWidgetState(context, glanceId) { preferences ->
-            preferences[CastLotsScreen.lotsRandomizingState] = RandomizingState.RUNNING.name // set randomizing state to running
+            preferences.setLotsRandomizingState(RandomizingState.RUNNING) // set randomizing state to running
         }
         miniRandomizerWidget.update(context, glanceId) // update Glance appwidget
 

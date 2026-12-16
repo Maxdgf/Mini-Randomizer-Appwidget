@@ -1,16 +1,22 @@
 package com.maxdgf.minirandomizer.appwidget.logic.work
 
+
 import android.content.Context
+
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
-import com.maxdgf.minirandomizer.appwidget.state.CoinScreen
+
+import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.milliseconds
+
+import com.maxdgf.minirandomizer.appwidget.state.CoinScreen.setCoinRandomizingState
+import com.maxdgf.minirandomizer.appwidget.state.CoinScreen.setCoinSide
 import com.maxdgf.minirandomizer.appwidget.state.data.CoinSide
 import com.maxdgf.minirandomizer.appwidget.state.event.RandomizingState
 import com.maxdgf.minirandomizer.appwidget.ui.MiniRandomizerWidget
-import kotlinx.coroutines.delay
-import kotlin.time.Duration.Companion.milliseconds
+
 
 class CoinFlipWorker(
     private val context: Context,
@@ -28,7 +34,7 @@ class CoinFlipWorker(
 
         // update Glance appwidget state
         updateAppWidgetState(context, glanceId) { preferences ->
-            preferences[CoinScreen.coinRandomizingState] = RandomizingState.RUNNING.name // set randomizing state to running
+            preferences.setCoinRandomizingState(RandomizingState.RUNNING) // set randomizing state to running
         }
         miniRandomizerWidget.update(context, glanceId) // update Glance appwidget
 
@@ -36,10 +42,10 @@ class CoinFlipWorker(
 
         // update Glance appwidget state
         updateAppWidgetState(context, glanceId) { preferences ->
-            val coinSide = CoinSide.entries.random() // get a random coin side
-            preferences[CoinScreen.coinSide] = coinSide.name // set coin side
-
-            preferences[CoinScreen.coinRandomizingState] = RandomizingState.IDLE.name // set randomizing state to idle
+            preferences.run {
+                setCoinSide(CoinSide.entries.random()) // set coin side
+                setCoinRandomizingState(RandomizingState.IDLE) // set randomizing state to idle
+            }
         }
         miniRandomizerWidget.update(context, glanceId) // update Glance appwidget
 
