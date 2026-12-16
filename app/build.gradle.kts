@@ -54,6 +54,8 @@ dependencies {
     implementation(libs.androidx.glance.material3)
     testImplementation(libs.androidx.glance.testing)
     testImplementation(libs.androidx.glance.appwidget.testing)
+    implementation(libs.androidx.glance.preview)
+    implementation(libs.androidx.glance.appwidget.preview)
 
     // Other
     implementation(libs.androidx.work.runtime.ktx)
