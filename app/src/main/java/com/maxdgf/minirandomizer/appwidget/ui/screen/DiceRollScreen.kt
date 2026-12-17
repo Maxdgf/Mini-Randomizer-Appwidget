@@ -24,6 +24,8 @@ import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.size
 import androidx.glance.layout.width
+import androidx.glance.preview.ExperimentalGlancePreviewApi
+import androidx.glance.preview.Preview
 import androidx.glance.semantics.semantics
 import androidx.glance.semantics.testTag
 import androidx.glance.text.FontWeight
@@ -241,5 +243,33 @@ fun DiceRollScreen(
                 modifier = GlanceModifier.semantics { testTag = "throw_dices_button" }
             )
         }
+    )
+}
+
+@OptIn(ExperimentalGlancePreviewApi::class)
+@Preview(widthDp = 300, heightDp = 250)
+@Composable
+private fun SingleDiceRollScreenIdlePreview() {
+    DiceRollScreen(
+        diceRollMode = DiceRollMode.SINGLE,
+        dicePoints = 5,
+        diceCount = 0,
+        dicePointsSum = 0,
+        dicesPointsList = null,
+        randomizingState = RandomizingState.IDLE
+    )
+}
+
+@OptIn(ExperimentalGlancePreviewApi::class)
+@Preview(widthDp = 300, heightDp = 250)
+@Composable
+private fun SingleDiceRollScreenRunningPreview() {
+    DiceRollScreen(
+        diceRollMode = DiceRollMode.SINGLE,
+        dicePoints = 5,
+        diceCount = 0,
+        dicePointsSum = 0,
+        dicesPointsList = null,
+        randomizingState = RandomizingState.RUNNING
     )
 }

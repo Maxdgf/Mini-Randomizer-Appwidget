@@ -10,6 +10,8 @@ import androidx.glance.GlanceTheme
 import androidx.glance.action.actionParametersOf
 import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.layout.width
+import androidx.glance.preview.ExperimentalGlancePreviewApi
+import androidx.glance.preview.Preview
 import androidx.glance.semantics.semantics
 import androidx.glance.semantics.testTag
 import androidx.glance.text.FontWeight
@@ -106,5 +108,16 @@ fun RandomNumberScreen(
                 modifier = GlanceModifier.semantics { testTag = "generate_random_number_button" }
             )
         }
+    )
+}
+
+@OptIn(ExperimentalGlancePreviewApi::class)
+@Preview(widthDp = 300, heightDp = 250)
+@Composable
+private fun RandomNumberScreenPreview() {
+    RandomNumberScreen(
+        lastGeneratedRandomNumber = 1,
+        startNumber = 0,
+        endNumber = 15
     )
 }

@@ -15,6 +15,8 @@ import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.Spacer
 import androidx.glance.layout.size
+import androidx.glance.preview.ExperimentalGlancePreviewApi
+import androidx.glance.preview.Preview
 import androidx.glance.semantics.semantics
 import androidx.glance.semantics.testTag
 import androidx.glance.text.TextStyle
@@ -96,5 +98,15 @@ fun CoinScreen(
                 modifier = GlanceModifier.semantics { testTag = "coin_flip_button" }
             )
         }
+    )
+}
+
+@OptIn(ExperimentalGlancePreviewApi::class)
+@Preview(widthDp = 300, heightDp = 250)
+@Composable
+private fun CoinScreenPreview() {
+    CoinScreen(
+        coinSide = CoinSide.FRONT,
+        randomizingState = RandomizingState.IDLE
     )
 }

@@ -11,6 +11,8 @@ import androidx.glance.appwidget.components.CircleIconButton
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Column
 import androidx.glance.layout.size
+import androidx.glance.preview.ExperimentalGlancePreviewApi
+import androidx.glance.preview.Preview
 import androidx.glance.semantics.semantics
 import androidx.glance.semantics.testTag
 import androidx.glance.text.FontWeight
@@ -78,4 +80,17 @@ fun VerticalNumberPicker(
             backgroundColor = GlanceTheme.colors.surface
         )
     }
+}
+
+@OptIn(ExperimentalGlancePreviewApi::class)
+@Preview(widthDp = 45, heightDp = 100)
+@Composable
+private fun VerticalNumberPickerPreview() {
+    val stubAction = object : Action {}
+    VerticalNumberPicker(
+        title = "Number",
+        currentNumber = 18,
+        onIncreaseNumber = stubAction,
+        onDecreaseNumber = stubAction
+    )
 }

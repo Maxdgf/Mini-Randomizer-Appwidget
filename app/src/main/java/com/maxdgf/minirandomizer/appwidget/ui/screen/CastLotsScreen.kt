@@ -26,6 +26,8 @@ import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxHeight
 import androidx.glance.layout.height
 import androidx.glance.layout.size
+import androidx.glance.preview.ExperimentalGlancePreviewApi
+import androidx.glance.preview.Preview
 import androidx.glance.semantics.semantics
 import androidx.glance.semantics.testTag
 import androidx.glance.text.FontWeight
@@ -181,5 +183,23 @@ fun CastLotsScreen(
                 modifier = GlanceModifier.semantics { testTag = "cast_lots_button" }
             )
         }
+    )
+}
+
+@OptIn(ExperimentalGlancePreviewApi::class)
+@Preview(widthDp = 300, heightDp = 250)
+@Composable
+private fun CastLotsScreenPreview() {
+    CastLotsScreen(
+        lotsCount = 5,
+        markedLotsCount = 2,
+        lotsList = listOf(
+            Lot(id = 0),
+            Lot(id = 1),
+            Lot(id = 2),
+            Lot(id = 3),
+            Lot(id = 4),
+        ),
+        randomizingState = RandomizingState.RUNNING
     )
 }

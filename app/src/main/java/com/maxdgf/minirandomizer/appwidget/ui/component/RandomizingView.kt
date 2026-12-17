@@ -6,6 +6,8 @@ import androidx.glance.GlanceTheme
 import androidx.glance.appwidget.CircularProgressIndicator
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Column
+import androidx.glance.preview.ExperimentalGlancePreviewApi
+import androidx.glance.preview.Preview
 import androidx.glance.semantics.semantics
 import androidx.glance.semantics.testTag
 import androidx.glance.text.FontWeight
@@ -37,4 +39,11 @@ fun RandomizingView(description: String) {
             modifier = GlanceModifier.semantics { testTag = "description_text" }
         )
     }
+}
+
+@OptIn(ExperimentalGlancePreviewApi::class)
+@Preview(widthDp = 115, heightDp = 70)
+@Composable
+private fun RandomizingViewPreview() {
+    RandomizingView(description = "Some description")
 }

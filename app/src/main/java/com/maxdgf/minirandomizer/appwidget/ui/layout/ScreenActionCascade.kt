@@ -20,6 +20,8 @@ import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
+import androidx.glance.preview.ExperimentalGlancePreviewApi
+import androidx.glance.preview.Preview
 import androidx.glance.semantics.semantics
 import androidx.glance.semantics.testTag
 import androidx.glance.text.FontWeight
@@ -120,4 +122,56 @@ fun ScreenActionCascade(
             verticalAlignment = Alignment.CenterVertically
         ) { bottomContent() }
     }
+}
+
+@OptIn(ExperimentalGlancePreviewApi::class)
+@Preview(widthDp = 250, heightDp = 250)
+@Composable
+private fun FullScreenActionCascadePreview() {
+    ScreenActionCascade(
+        titleText = "Some screen",
+        leftContent = { Text(text = "left") },
+        centerContent = { Text(text = "center") },
+        rightContent = { Text(text = "right") },
+        bottomContent = { Text(text = "bottom") }
+    )
+}
+
+@OptIn(ExperimentalGlancePreviewApi::class)
+@Preview(widthDp = 250, heightDp = 250)
+@Composable
+private fun ScreenActionCascadeWithoutLeftBarPreview() {
+    ScreenActionCascade(
+        titleText = "Some screen",
+        leftContent = null,
+        centerContent = { Text(text = "center") },
+        rightContent = { Text(text = "right") },
+        bottomContent = { Text(text = "bottom") }
+    )
+}
+
+@OptIn(ExperimentalGlancePreviewApi::class)
+@Preview(widthDp = 250, heightDp = 250)
+@Composable
+private fun ScreenActionCascadeWithoutRightBarPreview() {
+    ScreenActionCascade(
+        titleText = "Some screen",
+        leftContent = { Text(text = "left") },
+        centerContent = { Text(text = "center") },
+        rightContent = null,
+        bottomContent = { Text(text = "bottom") }
+    )
+}
+
+@OptIn(ExperimentalGlancePreviewApi::class)
+@Preview(widthDp = 250, heightDp = 250)
+@Composable
+private fun ScreenActionCascadeWithoutBothBarsPreview() {
+    ScreenActionCascade(
+        titleText = "Some screen",
+        leftContent = null,
+        centerContent = { Text(text = "center") },
+        rightContent = null,
+        bottomContent = { Text(text = "bottom") }
+    )
 }
