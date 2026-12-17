@@ -15,7 +15,7 @@ import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.components.CircleIconButton
 import androidx.glance.appwidget.lazy.GridCells
 import androidx.glance.appwidget.lazy.LazyVerticalGrid
-import androidx.glance.appwidget.lazy.items
+import androidx.glance.appwidget.lazy.itemsIndexed
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
@@ -136,14 +136,10 @@ fun DiceRollScreen(
                                                 .semantics { testTag = "dices_list" },
                                             gridCells = GridCells.Adaptive(50.dp)
                                         ) {
-                                            var sum = 0
-                                            items(
-                                                itemId = { points ->
-                                                    sum += points
-                                                    return@items (points + sum).toLong()
-                                                },
+                                            itemsIndexed(
+                                                itemId = { index, points -> (index + points).toLong() },
                                                 items = dicesPointsList
-                                            ) { points ->
+                                            ) { _, points ->
                                                 Image(
                                                     provider = ImageProvider(
                                                         resId = getDiceDrawableByPoints(points)
