@@ -31,6 +31,7 @@ import androidx.glance.layout.width
 import androidx.work.WorkManager
 
 import com.maxdgf.minirandomizer.R
+import com.maxdgf.minirandomizer.appwidget.Work
 import com.maxdgf.minirandomizer.appwidget.logic.action.NavigateToScreenAction
 import com.maxdgf.minirandomizer.appwidget.state.CastLotsScreen.lotsCount
 import com.maxdgf.minirandomizer.appwidget.state.CastLotsScreen.lotsList
@@ -157,9 +158,9 @@ class MiniRandomizerWidget : GlanceAppWidget() {
 
         // cancel widget's launched works
         workManager.run {
-            cancelUniqueWork("dice_roll_work_$widgetId") // dice roll
-            cancelUniqueWork("coin_flip_work_$widgetId") // coin flip
-            cancelUniqueWork("cast_lots_work_$widgetId") // cast lots
+            cancelUniqueWork(Work.DICE_ROLL_WORK_NAME + widgetId) // dice roll
+            cancelUniqueWork(Work.COIN_FLIP_WORK_NAME + widgetId) // coin flip
+            cancelUniqueWork(Work.CAST_LOTS_WORK_NAME + widgetId) // cast lots
         }
     }
 }

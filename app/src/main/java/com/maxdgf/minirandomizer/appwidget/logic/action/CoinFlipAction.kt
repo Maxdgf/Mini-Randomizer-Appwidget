@@ -9,6 +9,7 @@ import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.action.ActionCallback
 import androidx.work.WorkManager
 
+import com.maxdgf.minirandomizer.appwidget.Work
 import com.maxdgf.minirandomizer.appwidget.logic.work.CoinFlipWorker
 
 
@@ -18,6 +19,6 @@ class CoinFlipAction : ActionCallback {
 
         // launch coin flip work
         WorkManager.getInstance(context)
-            .enqueueUniqueOneTimeWork("coin_flip_work_$widgetId", CoinFlipWorker::class, Pair("glance_appwidget_id_int", widgetId))
+            .enqueueUniqueOneTimeWork(Work.COIN_FLIP_WORK_NAME + widgetId, CoinFlipWorker::class, Pair("glance_appwidget_id_int", widgetId))
     }
 }
