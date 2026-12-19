@@ -10,6 +10,7 @@ import androidx.glance.appwidget.action.ActionCallback
 import androidx.work.WorkManager
 
 import com.maxdgf.minirandomizer.appwidget.Work
+import com.maxdgf.minirandomizer.appwidget.logic.InputData
 import com.maxdgf.minirandomizer.appwidget.logic.work.DiceRollWorker
 
 
@@ -26,8 +27,8 @@ class DiceRollAction : ActionCallback {
         WorkManager.getInstance(context)
             .enqueueUniqueOneTimeWork(
                 Work.DICE_ROLL_WORK_NAME + widgetId, DiceRollWorker::class,
-                Pair("dice_roll_mode", diceMode),
-                Pair("glance_appwidget_id_int", widgetId)
+                Pair(InputData.DICE_ROLL_MODE_KEY, diceMode),
+                Pair(InputData.APPWIDGET_ID_KEY, widgetId)
             )
     }
 }

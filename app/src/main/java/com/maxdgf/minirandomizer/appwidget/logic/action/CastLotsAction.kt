@@ -10,6 +10,7 @@ import androidx.glance.appwidget.action.ActionCallback
 import androidx.work.WorkManager
 
 import com.maxdgf.minirandomizer.appwidget.Work
+import com.maxdgf.minirandomizer.appwidget.logic.InputData
 import com.maxdgf.minirandomizer.appwidget.logic.work.CastLotsWorker
 
 
@@ -19,6 +20,6 @@ class CastLotsAction : ActionCallback {
 
         // launch cast lots work
         WorkManager.getInstance(context)
-            .enqueueUniqueOneTimeWork(Work.CAST_LOTS_WORK_NAME + widgetId, CastLotsWorker::class, Pair("glance_appwidget_id_int", widgetId))
+            .enqueueUniqueOneTimeWork(Work.CAST_LOTS_WORK_NAME + widgetId, CastLotsWorker::class, Pair(InputData.APPWIDGET_ID_KEY, widgetId))
     }
 }

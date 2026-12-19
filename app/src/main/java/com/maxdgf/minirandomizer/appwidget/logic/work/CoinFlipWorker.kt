@@ -11,6 +11,7 @@ import androidx.work.WorkerParameters
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 
+import com.maxdgf.minirandomizer.appwidget.logic.InputData
 import com.maxdgf.minirandomizer.appwidget.state.CoinScreen.setCoinRandomizingState
 import com.maxdgf.minirandomizer.appwidget.state.CoinScreen.setCoinSide
 import com.maxdgf.minirandomizer.appwidget.state.data.CoinSide
@@ -23,7 +24,7 @@ class CoinFlipWorker(
     private val params: WorkerParameters
 ) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
-        val widgetId = params.inputData.getInt("glance_appwidget_id_int", -1) // glance appwidget id int from data
+        val widgetId = params.inputData.getInt(InputData.APPWIDGET_ID_KEY, -1) // glance appwidget id int from data
 
         // check is widget id int exists
         if (widgetId == -1)

@@ -13,6 +13,7 @@ import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 
 import com.maxdgf.minirandomizer.appwidget.Dices
+import com.maxdgf.minirandomizer.appwidget.logic.InputData
 import com.maxdgf.minirandomizer.appwidget.state.data.DiceRollMode
 import com.maxdgf.minirandomizer.appwidget.state.event.RandomizingState
 import com.maxdgf.minirandomizer.appwidget.parseEnumByNameOrNull
@@ -78,8 +79,8 @@ class DiceRollWorker(
 
         // parse dice roll mode
         val diceRollMode =
-            parseEnumByNameOrNull<DiceRollMode>(data.getString("dice_roll_mode")) ?: return Result.failure()
-        val widgetId = data.getInt("glance_appwidget_id_int", -1) // appwidget id int from data
+            parseEnumByNameOrNull<DiceRollMode>(data.getString(InputData.DICE_ROLL_MODE_KEY)) ?: return Result.failure()
+        val widgetId = data.getInt(InputData.APPWIDGET_ID_KEY, -1) // appwidget id int from data
 
         // check is widget id int exists
         if (widgetId == -1)
