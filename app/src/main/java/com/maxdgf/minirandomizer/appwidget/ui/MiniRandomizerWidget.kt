@@ -56,6 +56,7 @@ import com.maxdgf.minirandomizer.appwidget.ui.screen.CastLotsScreen
 import com.maxdgf.minirandomizer.appwidget.ui.screen.CoinScreen
 import com.maxdgf.minirandomizer.appwidget.ui.screen.DiceRollScreen
 import com.maxdgf.minirandomizer.appwidget.ui.screen.RandomNumberScreen
+import com.maxdgf.minirandomizer.appwidget.ui.theme.MiniRandomizerTheme
 
 
 class MiniRandomizerWidget : GlanceAppWidget() {
