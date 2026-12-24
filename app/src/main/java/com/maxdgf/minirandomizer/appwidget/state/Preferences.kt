@@ -33,9 +33,10 @@ object Common {
         get() = parseEnumByNameOrDefault<Screen>(this[_currentScreen], Screen.RandomNumberScreen)
 
     /** Sets new active screen to preference.
-     * @param name new active screen's name */
-    fun MutablePreferences.setScreen(name: String) {
-        this[_currentScreen] = name
+     * @param screen new active screen
+     * @see com.maxdgf.minirandomizer.appwidget.state.data.Screen */
+    fun MutablePreferences.setScreen(screen: Screen) {
+        this[_currentScreen] = screen.name
     }
 }
 

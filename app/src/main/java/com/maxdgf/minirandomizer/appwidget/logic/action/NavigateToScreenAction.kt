@@ -8,7 +8,10 @@ import androidx.glance.action.ActionParameters
 import androidx.glance.appwidget.action.ActionCallback
 import androidx.glance.appwidget.state.updateAppWidgetState
 
+import com.maxdgf.minirandomizer.appwidget.parseEnumByNameOrNull
+import com.maxdgf.minirandomizer.appwidget.state.Common.currentScreen
 import com.maxdgf.minirandomizer.appwidget.state.Common.setScreen
+import com.maxdgf.minirandomizer.appwidget.state.data.Screen
 import com.maxdgf.minirandomizer.appwidget.ui.MiniRandomizerWidget
 
 
@@ -18,12 +21,20 @@ class NavigateToScreenAction : ActionCallback {
     }
 
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
-        val destinationScreen = parameters[destinationScreenKey] ?: return // destination screen's name
+        val destinationScreen =
+            parseEnumByNameOrNull<Screen>(parameters[destinationScreenKey]) ?: return // destination screen's name
+
+        // flag indicating whether the widget can be updated
+        var isUpdated = true
 
         // update Glance appwidget state
         updateAppWidgetState(context, glanceId) { preferences ->
-            preferences.setScreen(destinationScreen)
+            if (destinationScreen != preferences.currentScreen)
+                preferences.setScreen(destinationScreen)
+            else isUpdated = false
         }
-        MiniRandomizerWidget().update(context, glanceId) // update Glance appwidget
+
+        if (isUpdated)
+            MiniRandomizerWidget().update(context, glanceId) // update Glance appwidget
     }
 }
