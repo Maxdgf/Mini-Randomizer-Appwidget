@@ -93,7 +93,17 @@ fun CastLotsScreen(
                             ) { lot ->
                                 Column {
                                     Box(
-                                        modifier = GlanceModifier
+                                        modifier =
+                                            (
+                                                // when lot is not checked, set clickable modifier with action
+                                                if (lot.isChecked) GlanceModifier
+                                                else GlanceModifier
+                                                    .clickable(
+                                                        onClick = actionRunCallback<CheckLotAction>(
+                                                            actionParametersOf(CheckLotAction.lotIdKey to lot.id)
+                                                        )
+                                                    )
+                                            )
                                             .size(40.dp)
                                             .background(
                                                 colorProvider =
@@ -101,11 +111,6 @@ fun CastLotsScreen(
                                                     else GlanceTheme.colors.surface
                                             )
                                             .cornerRadius(radius = 10.dp)
-                                            .clickable(
-                                                onClick = actionRunCallback<CheckLotAction>(
-                                                    actionParametersOf(CheckLotAction.lotIdKey to lot.id)
-                                                )
-                                            )
                                             .semantics { testTag = "lot_${lot.id}" },
                                         contentAlignment = Alignment.Center
                                     ) {
