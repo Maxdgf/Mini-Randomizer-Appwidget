@@ -22,6 +22,7 @@ import androidx.glance.background
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
+import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxHeight
 import androidx.glance.layout.height
@@ -47,6 +48,62 @@ import com.maxdgf.minirandomizer.appwidget.ui.component.VerticalNumberPicker
 import com.maxdgf.minirandomizer.appwidget.ui.component.RandomizingView
 import com.maxdgf.minirandomizer.appwidget.ui.layout.ScreenActionCascade
 
+
+/** Creates item which represents a lot.
+ *
+ * @param id unique lot id
+ * @param isChecked is lot checked
+ * @param isMarked is lot marked */
+@Composable
+private fun LotItem(
+    id: Int,
+    isChecked: Boolean,
+    isMarked: Boolean
+) {
+    Box(
+        modifier =
+            (
+                // when lot is not checked, set clickable modifier with action
+                if (isChecked) GlanceModifier
+                else GlanceModifier
+                    .clickable(
+                        onClick = actionRunCallback<CheckLotAction>(
+                            actionParametersOf(CheckLotAction.lotIdKey to id)
+                        )
+                    )
+            )
+            .size(40.dp)
+            .background(
+                colorProvider =
+                    if (!isChecked) GlanceTheme.colors.primary
+                    else GlanceTheme.colors.surface
+            )
+            .cornerRadius(radius = 10.dp)
+            .semantics { testTag = "lot_$id" },
+        contentAlignment = Alignment.Center
+    ) {
+        // check is lot checked
+        if (isChecked) {
+            // Lot icon
+            Image(
+                provider =
+                    ImageProvider(
+                        resId =
+                            if (isMarked) R.drawable.outline_check_24 // marked
+                            else R.drawable.baseline_clear_24 // normal
+                    ),
+                contentDescription = "Checked lot icon.",
+                colorFilter =
+                    ColorFilter.tint(
+                        colorProvider =
+                            if (isMarked) GlanceTheme.colors.primary // marked
+                            else GlanceTheme.colors.onSurface // normal
+                    ),
+                modifier = GlanceModifier.semantics { testTag = "lot_icon_$id" }
+            )
+        }
+    }
+}
 
 /** Creates cast lots screen.
  *
@@ -92,49 +149,11 @@ fun CastLotsScreen(
                                 items = lotsList
                             ) { lot ->
                                 Column {
-                                    Box(
-                                        modifier =
-                                            (
-                                                // when lot is not checked, set clickable modifier with action
-                                                if (lot.isChecked) GlanceModifier
-                                                else GlanceModifier
-                                                    .clickable(
-                                                        onClick = actionRunCallback<CheckLotAction>(
-                                                            actionParametersOf(CheckLotAction.lotIdKey to lot.id)
-                                                        )
-                                                    )
-                                            )
-                                            .size(40.dp)
-                                            .background(
-                                                colorProvider =
-                                                    if (!lot.isChecked) GlanceTheme.colors.primary
-                                                    else GlanceTheme.colors.surface
-                                            )
-                                            .cornerRadius(radius = 10.dp)
-                                            .semantics { testTag = "lot_${lot.id}" },
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        // check is lot checked
-                                        if (lot.isChecked) {
-                                            // Lot icon
-                                            Image(
-                                                provider =
-                                                    ImageProvider(
-                                                        resId =
-                                                            if (lot.isMarked) R.drawable.outline_check_24 // marked
-                                                            else R.drawable.baseline_clear_24 // normal
-                                                    ),
-                                                contentDescription = "Checked lot icon.",
-                                                colorFilter =
-                                                    ColorFilter.tint(
-                                                        colorProvider =
-                                                            if (lot.isMarked) GlanceTheme.colors.primary // marked
-                                                            else GlanceTheme.colors.onSurface // normal
-                                                    ),
-                                                modifier = GlanceModifier.semantics { testTag = "lot_icon_${lot.id}" }
-                                            )
-                                        }
-                                    }
+                                    LotItem(
+                                        id = lot.id,
+                                        isChecked = lot.isChecked,
+                                        isMarked = lot.isMarked
+                                    )
 
                                     Spacer(modifier = GlanceModifier.height(5.dp))
                                 }
@@ -207,4 +226,29 @@ private fun CastLotsScreenPreview() {
         ),
         randomizingState = RandomizingState.RUNNING
     )
+}
+
+@OptIn(ExperimentalGlancePreviewApi::class)
+@Preview(widthDp = 120, heightDp = 40)
+@Composable
+private fun LotItemPreview() {
+    Row {
+        LotItem(
+            id = 0,
+            isChecked = false,
+            isMarked = false
+        )
+
+        LotItem(
+            id = 1,
+            isChecked = true,
+            isMarked = false
+        )
+
+        LotItem(
+            id = 2,
+            isChecked = true,
+            isMarked = true
+        )
+    }
 }
