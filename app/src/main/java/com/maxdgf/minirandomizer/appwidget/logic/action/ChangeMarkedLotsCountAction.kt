@@ -7,8 +7,8 @@ import androidx.glance.GlanceId
 import androidx.glance.action.ActionParameters
 import androidx.glance.appwidget.action.ActionCallback
 import androidx.glance.appwidget.state.updateAppWidgetState
-import com.maxdgf.minirandomizer.appwidget.Lots
 
+import com.maxdgf.minirandomizer.appwidget.Lots
 import com.maxdgf.minirandomizer.appwidget.parseEnumByNameOrNull
 import com.maxdgf.minirandomizer.appwidget.state.CastLotsScreen.lotsCount
 import com.maxdgf.minirandomizer.appwidget.state.CastLotsScreen.markedLotsCount
