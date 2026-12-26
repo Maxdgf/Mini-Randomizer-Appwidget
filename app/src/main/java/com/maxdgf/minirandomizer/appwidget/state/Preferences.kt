@@ -1,6 +1,7 @@
 package com.maxdgf.minirandomizer.appwidget.state
 
 
+import android.util.LruCache
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
@@ -112,13 +113,15 @@ object DiceScreen {
     val Preferences.diceCount: Int
         get() = this[_diceCount] ?: Dices.MIN_COUNT
 
+    // cached dices points lists
+    private val _cachedDicesPoints = LruCache<String, List<Int>>(10)
+
     /** Returns last generated dices points list serialized in **JSON** string.
      * @return dices points list. */
     val Preferences.dicesPointsList: List<Int>?
         get() = this[_diceResult]?.let { str ->
-            return@let List(str.length) { index ->
-                return@List str[index].digitToInt()
-            }
+            return@let _cachedDicesPoints[str] ?: List(str.length) { index -> str[index].digitToInt() }
+                .also { list -> _cachedDicesPoints.put(str, list) }
         }
 
     /** Current dice face by points. */
@@ -215,7 +218,7 @@ object CastLotsScreen {
     private val _markedLotsCount = intPreferencesKey("marked_items")
 
     // Last generated lots list serialized in **JSON** string preference
-    private val _lotsResult = stringPreferencesKey("lots_string")
+    private val _lotsList = stringPreferencesKey("lots_string")
 
     // Is marked lots already showed preference
     private val _isMarkedLotsAlreadyShowed = booleanPreferencesKey("is_marked_lots_already_showed")
@@ -236,13 +239,17 @@ object CastLotsScreen {
     val Preferences.markedLotsCount: Int
         get() = this[_markedLotsCount] ?: Lots.MIN_MARKED_COUNT
 
+    // cached lots lists
+    private val _cachedLots = LruCache<String, MutableList<Lot>>(15)
 
     /** Returns decoded last generated lots list serialized in **JSON** string.
      * Where lot presented as serializable data class [com.maxdgf.minirandomizer.appwidget.state.model.Lot].
      * @return decoded lots list. */
-    val Preferences.lotsList: MutableList<Lot>?
-        get() = this[_lotsResult]?.let { json ->
-            return@let _json.decodeFromString<MutableList<Lot>>(json)
+    val Preferences.lotsList: List<Lot>?
+        get() = this[_lotsList]?.let { json ->
+            return@let _cachedLots[json] ?: _json.decodeFromString<MutableList<Lot>>(json).also { list ->
+                _cachedLots.put(json, list)
+            }
         }
 
     /** Is marked lots already showed. */
@@ -268,7 +275,7 @@ object CastLotsScreen {
     /** Encodes to **JSON** string and sets list of lots.
      * @param list lots list */
     suspend fun MutablePreferences.setLotsList(list: List<Lot>) {
-        this[_lotsResult] = withContext(Dispatchers.Default) {
+        this[_lotsList] = withContext(Dispatchers.Default) {
             return@withContext _json.encodeToString(list)
         }
     }

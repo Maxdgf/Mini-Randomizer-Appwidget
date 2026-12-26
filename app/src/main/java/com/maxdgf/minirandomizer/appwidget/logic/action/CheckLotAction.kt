@@ -26,7 +26,7 @@ class CheckLotAction : ActionCallback {
 
         // update appwidget state
         updateAppWidgetState(context, glanceId) { preferences ->
-            val lotsList = preferences.lotsList // get lots string from preferences
+            val lotsList = preferences.lotsList?.toMutableList() // get lots string from preferences
 
             // check is lots string exists or is this lot already checked
             if (lotsList == null || lotsList[lotId].isChecked) {
