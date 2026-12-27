@@ -4,6 +4,7 @@ import androidx.glance.action.actionParametersOf
 import androidx.glance.appwidget.testing.unit.assertHasRunCallbackClickAction
 import androidx.glance.appwidget.testing.unit.runGlanceAppWidgetUnitTest
 import androidx.glance.testing.unit.assertHasContentDescription
+import androidx.glance.testing.unit.assertHasNoClickAction
 import androidx.glance.testing.unit.assertHasText
 import androidx.glance.testing.unit.hasTestTag
 import com.maxdgf.minirandomizer.appwidget.logic.action.CastLotsAction
@@ -46,11 +47,50 @@ class CastLotsScreenTest {
         // check lot item
         onNode(hasTestTag("lot_0"))
             .assertExists()
-            .assertHasRunCallbackClickAction<CheckLotAction>(actionParametersOf(CheckLotAction.lotIdKey to 0))
+            .assertHasNoClickAction()
 
         onNode(hasTestTag("lot_icon_0"))
             .assertExists()
             .assertHasContentDescription("Checked lot icon.")
+
+
+        onNode(hasTestTag("show_all_marked_lots_button"))
+            .assertExists()
+            .assertHasRunCallbackClickAction<ShowMarkedLotsAction>()
+
+        onNode(hasTestTag("cast_lots_button"))
+            .assertExists()
+            .assertHasRunCallbackClickAction<CastLotsAction>()
+    }
+
+    @Test
+    fun test_castLotsScreen_in_IDLE_state_with_unchecked_lot() = runGlanceAppWidgetUnitTest {
+        // create lots list
+        // check and mark lot by 0 index
+        val lotsList = List(LOTS_COUNT) { index ->
+            Lot(id = index, isChecked = false, isMarked = index == 0)
+        }
+
+        provideComposable {
+            CastLotsScreen(
+                lotsCount = LOTS_COUNT,
+                markedLotsCount = 3,
+                lotsList = lotsList,
+                randomizingState = RandomizingState.IDLE
+            )
+        }
+
+        onNode(hasTestTag("lots_list"))
+            .assertExists()
+
+
+        // check lot item
+        onNode(hasTestTag("lot_0"))
+            .assertExists()
+            .assertHasRunCallbackClickAction<CheckLotAction>(actionParametersOf(CheckLotAction.lotIdKey to 0))
+
+        onNode(hasTestTag("lot_icon_0"))
+            .assertDoesNotExist()
 
 
         onNode(hasTestTag("show_all_marked_lots_button"))
