@@ -11,6 +11,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.MiniRandomizer">
 
+        <!-- Main activity -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -23,6 +24,13 @@
             </intent-filter>
 
         </activity>
+
+        <!-- Activity for list configuration, which for random choice -->
+        <activity
+            android:name=".appwidget.configuration.list_configuration.ListConfigurationActivity"
+            android:exported="false"
+            android:theme="@style/Theme.MiniRandomizer"
+            android:windowSoftInputMode="adjustResize" />
 
         <!-- Mini randomizer appwidget receiver -->
         <receiver
